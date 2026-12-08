@@ -11,6 +11,19 @@ section picture, the 2D evidence and a reviewer sign-off block.
 
 Try it in one command: `python -m tolstack demo tolstack_demo --run` (writes a demo STEP, 2D PDFs, a config and the Excel report).
 
+## Want the stack done for you?
+
+I can run it for you. You name one gap or fit that worries you; within three working days you get the chain of
+parts, worst case, RSS and which dimension drives the result, in the Excel file shown above.
+
+- **The first stack is free.** If it is not useful, nothing is owed.
+- Further stacks are **USD 150 each**, paid through [GitHub Sponsors](https://github.com/sponsors/juw12?frequency=one-time)
+  once we have agreed the scope.
+- To ask, [open an issue](https://github.com/juw12/tolstack/issues/new?title=Stack-up%20request) with one line about
+  the fit. Do not attach files there; I reply with where to send them, and they are deleted afterwards.
+
+Juwen Lie, mechanical engineer.
+
 ## Get it on your device
 
 - **Windows:** [`tolstack-Windows-Setup.exe`](https://github.com/juw12/tolstack/releases/download/desktop/tolstack-Windows-Setup.exe) (no admin needed; if Windows says it protected your PC, choose *More info → Run anyway*), or without installing [`tolstack-Windows-Portable.zip`](https://github.com/juw12/tolstack/releases/download/desktop/tolstack-Windows-Portable.zip).
