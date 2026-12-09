@@ -224,6 +224,7 @@ def test_the_page_is_wired_to_the_math_and_to_the_pass():
     assert '<script src="stack.js"></script>' in page
     assert '<script src="https://juw12.github.io/pro/pro.js" defer></script>' in page
     assert 'href="https://juw12.github.io/pro/?from=tolstack"' in page
+    assert 'href="https://juw12.github.io/p/stackup-course/"' in page   # who wants the method finds the course
     assert '<link rel="canonical" href="https://juw12.github.io/tolstack/calc/">' in page
     assert 'addEventListener("juw12pro"' in page
     for button in ("simulate", "download"):           # the two buttons of the pass, and nothing else, ask for it
