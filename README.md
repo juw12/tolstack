@@ -24,6 +24,13 @@ parts, worst case, RSS and which dimension drives the result, in the Excel file 
 
 Juwen Lie, mechanical engineer.
 
+## Want to learn the method?
+
+There is a video course on doing a stack yourself, by hand and in Excel: **Tolerance Stack-Up Analysis: Worst Case,
+RSS & Monte Carlo**. 24 short lectures (77 minutes, AI voice with captions), an Excel workbook with live formulas,
+Python code, a handbook and 8 exercises with solutions. Three lectures are free to watch on the
+[course page](https://juw12.github.io/p/stackup-course/); the full course is USD 19, one payment.
+
 ## Get it on your device
 
 - **Windows:** [`tolstack-Windows-Setup.exe`](https://github.com/juw12/tolstack/releases/download/desktop/tolstack-Windows-Setup.exe) (no admin needed; if Windows says it protected your PC, choose *More info → Run anyway*), or without installing [`tolstack-Windows-Portable.zip`](https://github.com/juw12/tolstack/releases/download/desktop/tolstack-Windows-Portable.zip).
