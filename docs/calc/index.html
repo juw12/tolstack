@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tolerance stack-up calculator: worst case, RSS, Cpk and Monte Carlo in the browser | tolstack</title>
+<meta name="description" content="Free 1-D tolerance stack-up calculator. Type the dimensions of the chain and see worst case, RSS, Cp, Cpk, ppm and which dimension drives the gap. Nothing leaves your browser.">
+<link rel="canonical" href="https://juw12.github.io/tolstack/calc/">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<meta name="theme-color" content="#fbfaf6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171614" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Tolerance stack-up calculator (tolstack)">
+<meta property="og:description" content="Worst case, RSS, Cpk and which dimension drives the gap. Free, in the browser, nothing uploaded.">
+<meta property="og:url" content="https://juw12.github.io/tolstack/calc/">
+<style>
+:root{--paper:#fbfaf6;--ink:#1d1c1a;--soft:#5d5a54;--line:#e3dfd5;--card:#ffffff;--accent:#29801e;--code:#f1eee6;--bad:#b3261e;--bar:#29801e}
+@media (prefers-color-scheme:dark){:root{--paper:#171614;--ink:#eeebe4;--soft:#a9a49a;--line:#35322d;--card:#201f1c;--accent:#8fe085;--code:#262420;--bad:#ff8a80;--bar:#8fe085}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));background:var(--paper);border-bottom:1px solid var(--line)}
+header.bar img{width:36px;height:36px;border-radius:9px;flex:none}
+header.bar .name{font-weight:700;font-size:18px;line-height:1.2;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header.bar .name small{display:block;font-weight:500;font-size:13px;color:var(--soft)}
+header.bar a.source{flex:none;display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--ink);font-size:15px;font-weight:600;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+main h1{font-size:30px;line-height:1.2;margin:24px 0 12px}
+main h2{font-size:23px;line-height:1.25;margin:36px 0 12px;padding-top:14px;border-top:1px solid var(--line)}
+main a{color:var(--accent);text-underline-offset:3px}
+main p,main li{overflow-wrap:anywhere}
+.soft{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+table{border-collapse:collapse;font-size:15px;min-width:100%}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+th{background:var(--code);font-weight:600;white-space:nowrap}
+td.number,th.number{text-align:right;font-variant-numeric:tabular-nums}
+input,select,button{font:inherit;color:var(--ink)}
+input[type=text],select{width:100%;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+td input.size{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
+td input.label{min-width:170px}
+td select{min-width:132px}
+button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card);font-weight:600;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+button.plain{min-width:44px;padding:0 10px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.limits label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600;flex:1;min-width:150px;max-width:240px}
+.verdict{font-weight:700}
+.verdict.fail{color:var(--bad)}
+.verdict.pass{color:var(--accent)}
+.share{display:flex;align-items:center;gap:8px;min-width:150px}
+.share i{display:block;height:10px;border-radius:5px;background:var(--bar);min-width:2px}
+.problems{border-left:4px solid var(--bad);padding:4px 14px;margin:16px 0}
+.note{border-left:4px solid var(--accent);padding:4px 14px;margin:16px 0}
+svg.chart{display:block;width:100%;height:auto;margin:12px 0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+svg.chart rect.in{fill:var(--bar)}
+svg.chart rect.out{fill:var(--bad)}
+svg.chart line{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+svg.chart text{fill:var(--soft);font-size:13px}
+footer{max-width:860px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--soft);font-size:14px}
+footer a{color:var(--soft)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar">
+<img src="../icons/icon-192.png" alt="" width="36" height="36">
+<div class="name">tolstack<small>Quick stack</small></div>
+<a class="source" href="../">Guide</a>
+</header>
+<main>
+<h1>Tolerance stack-up calculator</h1>
+<p>Type the dimensions of the chain between two faces. You get the worst case, the RSS result, Cp and Cpk against your limits, and which dimension drives the gap. It is the same math as the <a href="../">tolstack</a> tool. Nothing leaves this browser.</p>
+
+<h2>The chain</h2>
+<p class="soft">One row for each dimension. <strong>+</strong> when a larger dimension makes the gap larger, <strong>&minus;</strong> when it makes the gap smaller. Write both tolerances as positive numbers: 2 +0.1/&minus;0.05 is plus 0.1 and minus 0.05. Any one unit, the same in every row.</p>
+<div class="scroll">
+<table id="chain">
+<thead><tr><th>Dimension</th><th class="number">Nominal</th><th class="number">Plus</th><th class="number">Minus</th><th>Direction</th><th>Spread</th><th><span class="soft">Remove</span></th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+<div class="row">
+<button type="button" id="add" class="main">Add a row</button>
+<button type="button" id="example">Load the example</button>
+<button type="button" id="clear">Start empty</button>
+</div>
+
+<h2>Limits of the gap</h2>
+<p class="soft">What the gap is allowed to be. Leave one empty when only one side matters, or both to see the bands alone.</p>
+<div class="row limits">
+<label>Lower limit (LSL)<input type="text" inputmode="decimal" id="lsl" autocomplete="off"></label>
+<label>Upper limit (USL)<input type="text" inputmode="decimal" id="usl" autocomplete="off"></label>
+</div>
+
+<h2>Result</h2>
+<div id="problems" class="problems" hidden></div>
+<div id="result" hidden>
+<div class="scroll">
+<table>
+<thead><tr><th>Method</th><th class="number">Smallest gap</th><th class="number">Largest gap</th><th>Against the limits</th></tr></thead>
+<tbody>
+<tr><td>Worst case <span class="soft">(every dimension at its limit at once)</span></td><td class="number" id="wc-min"></td><td class="number" id="wc-max"></td><td id="wc-verdict"></td></tr>
+<tr><td>RSS <span class="soft">(statistical, &plusmn;3 sigma)</span></td><td class="number" id="rss-min"></td><td class="number" id="rss-max"></td><td id="rss-verdict"></td></tr>
+</tbody>
+</table>
+</div>
+<div class="scroll">
+<table>
+<tbody>
+<tr><th>Nominal gap</th><td class="number" id="nominal"></td><th>Mean gap <span class="soft">(bands centred)</span></th><td class="number" id="mean"></td></tr>
+<tr><th>RSS &plusmn;</th><td class="number" id="rss"></td><th>Sigma of the gap</th><td class="number" id="sigma"></td></tr>
+<tr><th>Cp</th><td class="number" id="cp"></td><th>Cpk</th><td class="number" id="cpk"></td></tr>
+<tr><th>Outside the limits</th><td class="number" id="ppm"></td><th>Inside the limits</th><td class="number" id="yield"></td></tr>
+</tbody>
+</table>
+</div>
+<h2>What drives the gap</h2>
+<p class="soft">The largest share first. Tightening a row with a small share changes almost nothing.</p>
+<div class="scroll">
+<table id="drivers">
+<thead><tr><th>Dimension</th><th>Share of the variance</th><th class="number">Share of the worst case</th><th class="number">RSS &plusmn; without it</th></tr></thead>
+<tbody></tbody>
+</table>
+</div>
+</div>
+
+<h2>Monte Carlo and the CSV file <span class="soft">(Pro pass)</span></h2>
+<p>Build 100,000 assemblies by chance, each dimension drawn from its own spread, and count how many land outside the limits. And take the whole stack with its result home as a CSV file for Excel.</p>
+<div class="row">
+<button type="button" id="simulate" class="main">Run 100,000 assemblies</button>
+<button type="button" id="download">Download the CSV file</button>
+</div>
+<div id="pass-note" class="note" hidden>
+<p>These two are part of the <strong>Pro pass</strong>: USD 8 a month or USD 60 a year for every juw12 app. Everything above this line stays free.</p>
+<p><a id="pass-link" href="https://juw12.github.io/pro/?from=tolstack">Get the pass, or turn it on in this browser</a></p>
+</div>
+<div id="simulated" hidden>
+<svg class="chart" id="chart" viewBox="0 0 800 260" role="img" aria-label="How many assemblies had which gap"></svg>
+<div class="scroll">
+<table>
+<tbody>
+<tr><th>Assemblies</th><td class="number" id="mc-samples"></td><th>Outside the limits</th><td class="number" id="mc-out"></td></tr>
+<tr><th>Mean gap</th><td class="number" id="mc-mean"></td><th>Standard deviation</th><td class="number" id="mc-std"></td></tr>
+<tr><th>Smallest seen</th><td class="number" id="mc-min"></td><th>Largest seen</th><td class="number" id="mc-max"></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<h2>How it is worked out</h2>
+<ul>
+<li>A band that is not symmetric is centred first: 2 +0.1/&minus;0.05 becomes 2.025 &plusmn;0.075.</li>
+<li>Worst case: the mean gap plus and minus the sum of all half bands.</li>
+<li>RSS: the mean gap &plusmn; 3 sigma of the gap. A <em>normal</em> row has its band at &plusmn;3 sigma, a <em>uniform</em> row is flat over its band (sigma = half band / &radic;3), a <em>triangular</em> row peaks at its centre (sigma = half band / &radic;6).</li>
+<li>Cp = (USL &minus; LSL) / (6 sigma). Cpk = the nearer limit's distance from the mean / (3 sigma). The share outside the limits comes from the normal curve of the gap.</li>
+</ul>
+<p>From a STEP assembly and 2D drawings, with the chain found for you, a section picture and an Excel report: <a href="../">the tolstack tool</a>. Want one stack done for you: <a href="https://github.com/juw12/tolstack/issues/new?title=Stack-up%20request">ask here, the first one is free</a>.</p>
+</main>
+<footer>
+tolstack quick stack. Your numbers are kept in this browser only. <a href="https://github.com/juw12/tolstack">Source on GitHub</a> &middot; <a href="https://github.com/sponsors/juw12">Support</a>
+</footer>
+<script src="stack.js"></script>
+<script>
+(function () {
+  "use strict";
+  var calc = window.tolstackCalc;
+  var STORE = "tolstack.calc";
+  var EXAMPLE = {
+    rows: [
+      { label: "Housing depth", nominal: "25", plus: "0.1", minus: "0.1", direction: 1, dist: "normal" },
+      { label: "Cover rib", nominal: "4.5", plus: "0.08", minus: "0.08", direction: -1, dist: "normal" },
+      { label: "Gasket, pressed", nominal: "2", plus: "0.15", minus: "0.15", direction: -1, dist: "uniform" },
+      { label: "Connector height", nominal: "11.5", plus: "0.15", minus: "0.1", direction: -1, dist: "normal" },
+      { label: "Board thickness", nominal: "1.6", plus: "0.16", minus: "0.16", direction: -1, dist: "normal" },
+      { label: "Standoff", nominal: "5", plus: "0.05", minus: "0.05", direction: -1, dist: "normal" }
+    ],
+    lsl: "0",
+    usl: "0.8"
+  };
+  var state = load();
+  var pass = !!(window.juw12Pro && window.juw12Pro.active);
+  var lastRun = null; /* {key, simulated} of the last Monte Carlo run */
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function copy(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function load() {
+    try {
+      var kept = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (kept && Array.isArray(kept.rows)) {
+        return {
+          rows: kept.rows.slice(0, 200).map(function (row) {
+            return {
+              label: String(row.label || "").slice(0, 80),
+              nominal: String(row.nominal == null ? "" : row.nominal).slice(0, 24),
+              plus: String(row.plus == null ? "" : row.plus).slice(0, 24),
+              minus: String(row.minus == null ? "" : row.minus).slice(0, 24),
+              direction: row.direction === -1 ? -1 : 1,
+              dist: calc.DISTRIBUTIONS.indexOf(row.dist) < 0 ? "normal" : row.dist
+            };
+          }),
+          lsl: String(kept.lsl == null ? "" : kept.lsl).slice(0, 24),
+          usl: String(kept.usl == null ? "" : kept.usl).slice(0, 24)
+        };
+      }
+    } catch (error) {
+      /* nothing kept, or not readable: start with the example */
+    }
+    return copy(EXAMPLE);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+    } catch (error) {
+      /* private mode: the stack then lasts for this page only */
+    }
+  }
+
+  function show(value, digits) {
+    if (value === null || value === undefined || !isFinite(value)) return "\u2013";
+    var rounded = Number(value.toFixed(digits === undefined ? 4 : digits));
+    return String(rounded === 0 ? 0 : rounded);
+  }
+
+  function field(row, name, className, label, mode) {
+    var input = document.createElement("input");
+    input.type = "text";
+    input.className = className;
+    input.value = row[name];
+    input.autocomplete = "off";
+    input.setAttribute("aria-label", label);
+    if (mode) input.inputMode = mode;
+    input.addEventListener("input", function () {
+      row[name] = input.value;
+      changed();
+    });
+    return input;
+  }
+
+  function choice(row, name, options, label) {
+    var select = document.createElement("select");
+    select.setAttribute("aria-label", label);
+    options.forEach(function (option) {
+      var item = document.createElement("option");
+      item.value = String(option[0]);
+      item.textContent = option[1];
+      if (String(row[name]) === item.value) item.selected = true;
+      select.appendChild(item);
+    });
+    select.addEventListener("change", function () {
+      row[name] = name === "direction" ? Number(select.value) : select.value;
+      changed();
+    });
+    return select;
+  }
+
+  function paintRows() {
+    var body = byId("chain").tBodies[0];
+    body.textContent = "";
+    state.rows.forEach(function (row, index) {
+      var line = body.insertRow();
+      var name = "row " + (index + 1);
+      line.insertCell().appendChild(field(row, "label", "label", "Name of " + name));
+      line.insertCell().appendChild(field(row, "nominal", "size", "Nominal of " + name, "decimal"));
+      line.insertCell().appendChild(field(row, "plus", "size", "Plus tolerance of " + name, "decimal"));
+      line.insertCell().appendChild(field(row, "minus", "size", "Minus tolerance of " + name, "decimal"));
+      line.insertCell().appendChild(choice(row, "direction", [[1, "+ adds"], [-1, "\u2212 subtracts"]], "Direction of " + name));
+      line.insertCell().appendChild(choice(row, "dist", [["normal", "normal"], ["uniform", "uniform"], ["triangular", "triangular"]], "Spread of " + name));
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "plain";
+      remove.textContent = "\u00d7";
+      remove.setAttribute("aria-label", "Remove " + name);
+      remove.addEventListener("click", function () {
+        state.rows.splice(index, 1);
+        paintRows();
+        changed();
+      });
+      line.insertCell().appendChild(remove);
+    });
+  }
+
+  /* The rows and limits as numbers, and what could not be read. An empty tolerance counts as 0. */
+  function numbers() {
+    var unread = [];
+    var rows = state.rows.map(function (row, index) {
+      var name = row.label.trim() || "Row " + (index + 1);
+      var nominal = calc.toNumber(row.nominal);
+      var plus = row.plus.trim() === "" ? 0 : calc.toNumber(row.plus);
+      var minus = row.minus.trim() === "" ? 0 : calc.toNumber(row.minus);
+      if (nominal === null) unread.push(name + ": the nominal is not a number.");
+      if (plus === null || minus === null) unread.push(name + ": a tolerance is not a number.");
+      else if (plus < 0 || minus < 0) unread.push(name + ": write both tolerances as positive numbers (2 +0.1/\u22120.05 is plus 0.1, minus 0.05).");
+      return { label: name, nominal: nominal, plus: plus, minus: minus, direction: row.direction, dist: row.dist };
+    });
+    var limits = {};
+    ["lsl", "usl"].forEach(function (name) {
+      var text = state[name].trim();
+      limits[name] = text === "" ? null : calc.toNumber(text);
+      if (text !== "" && limits[name] === null) unread.push((name === "lsl" ? "The lower limit" : "The upper limit") + " is not a number.");
+    });
+    return { rows: rows, lsl: limits.lsl, usl: limits.usl, unread: unread };
+  }
+
+  function paintVerdict(id, word) {
+    var place = byId(id);
+    place.textContent = word === "PASS" ? "inside the limits" : word === "FAIL" ? "outside the limits" : "no limit given";
+    place.className = word ? "verdict " + word.toLowerCase() : "soft";
+  }
+
+  function worked() {
+    var read = numbers();
+    var wrong = read.unread.length ? read.unread : calc.problems(read.rows, read.lsl, read.usl);
+    if (wrong.length) return { wrong: wrong };
+    return { read: read, result: calc.analyze(read.rows, { lsl: read.lsl, usl: read.usl }) };
+  }
+
+  function paintResult() {
+    var done = worked();
+    var problems = byId("problems");
+    problems.textContent = "";
+    problems.hidden = !done.wrong;
+    byId("result").hidden = !!done.wrong;
+    if (done.wrong) {
+      done.wrong.forEach(function (text) {
+        var line = document.createElement("p");
+        line.textContent = text;
+        problems.appendChild(line);
+      });
+      return;
+    }
+    var result = done.result;
+    byId("wc-min").textContent = show(result.wcMin);
+    byId("wc-max").textContent = show(result.wcMax);
+    byId("rss-min").textContent = show(result.rssMin);
+    byId("rss-max").textContent = show(result.rssMax);
+    paintVerdict("wc-verdict", calc.verdict(result, "wc"));
+    paintVerdict("rss-verdict", calc.verdict(result, "rss"));
+    byId("nominal").textContent = show(result.nominal);
+    byId("mean").textContent = show(result.mean);
+    byId("rss").textContent = show(result.rss);
+    byId("sigma").textContent = show(result.sigma, 5);
+    byId("cp").textContent = show(result.cp, 2);
+    byId("cpk").textContent = show(result.cpk, 2);
+    byId("ppm").textContent = result.ppm === null ? "\u2013" : show(result.ppm, result.ppm < 10 ? 3 : 0) + " ppm";
+    byId("yield").textContent = result.yieldPct === null ? "\u2013" : show(result.yieldPct, 4) + " %";
+
+    var body = byId("drivers").tBodies[0];
+    body.textContent = "";
+    calc.sensitivity(done.read.rows, result).forEach(function (row) {
+      var line = body.insertRow();
+      line.insertCell().textContent = row.label;
+      var share = document.createElement("div");
+      share.className = "share";
+      var bar = document.createElement("i");
+      bar.style.width = Math.max(1, Math.round(row.contribution)) + "px";
+      var figure = document.createElement("span");
+      figure.textContent = show(row.contribution, 1) + " %";
+      share.appendChild(bar);
+      share.appendChild(figure);
+      line.insertCell().appendChild(share);
+      var worst = line.insertCell();
+      worst.className = "number";
+      worst.textContent = show(row.wcShare, 1) + " %";
+      var without = line.insertCell();
+      without.className = "number";
+      without.textContent = "\u00b1" + show(row.rssWithout);
+    });
+  }
+
+  function svg(name, attributes, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.keys(attributes).forEach(function (key) {
+      node.setAttribute(key, attributes[key]);
+    });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function paintChart(simulated, lsl, usl) {
+    var chart = byId("chart");
+    chart.textContent = "";
+    var left = 20;
+    var right = 780;
+    var top = 16;
+    var bottom = 220;
+    var low = Math.min(simulated.min, lsl === null ? simulated.min : lsl);
+    var high = Math.max(simulated.max, usl === null ? simulated.max : usl);
+    var span = high - low || 1;
+    var tallest = simulated.bins.reduce(function (most, bin) {
+      return Math.max(most, bin.count);
+    }, 1);
+    function across(value) {
+      return left + ((value - low) / span) * (right - left);
+    }
+    simulated.bins.forEach(function (bin) {
+      var middle = (bin.from + bin.to) / 2;
+      var outside = (lsl !== null && middle < lsl) || (usl !== null && middle > usl);
+      var height = (bin.count / tallest) * (bottom - top);
+      chart.appendChild(svg("rect", {
+        x: across(bin.from).toFixed(1),
+        y: (bottom - height).toFixed(1),
+        width: Math.max(1, across(bin.to) - across(bin.from) - 1).toFixed(1),
+        height: height.toFixed(1),
+        "class": outside ? "out" : "in"
+      }));
+    });
+    [["LSL", lsl], ["USL", usl]].forEach(function (limit) {
+      if (limit[1] === null) return;
+      var x = across(limit[1]).toFixed(1);
+      chart.appendChild(svg("line", { x1: x, x2: x, y1: top, y2: bottom }));
+      chart.appendChild(svg("text", { x: x, y: 250, "text-anchor": limit[0] === "LSL" ? "start" : "end" }, limit[0] + " " + show(limit[1])));
+    });
+    chart.appendChild(svg("text", { x: left, y: 236, "text-anchor": "start" }, show(low)));
+    chart.appendChild(svg("text", { x: right, y: 236, "text-anchor": "end" }, show(high)));
+  }
+
+  function simulate(done) {
+    var key = JSON.stringify([done.read.rows, done.read.lsl, done.read.usl]);
+    if (!lastRun || lastRun.key !== key) {
+      lastRun = { key: key, simulated: calc.monteCarlo(done.read.rows, { lsl: done.read.lsl, usl: done.read.usl, samples: 100000, seed: 1 }) };
+    }
+    return lastRun.simulated;
+  }
+
+  function paintSimulated(done) {
+    var simulated = simulate(done);
+    var limited = done.read.lsl !== null || done.read.usl !== null;
+    paintChart(simulated, done.read.lsl, done.read.usl);
+    byId("mc-samples").textContent = simulated.samples.toLocaleString("en-US");
+    byId("mc-out").textContent = limited ? show(simulated.outPct, 3) + " % (" + simulated.outside.toLocaleString("en-US") + ")" : "no limit given";
+    byId("mc-mean").textContent = show(simulated.mean);
+    byId("mc-std").textContent = show(simulated.std, 5);
+    byId("mc-min").textContent = show(simulated.min);
+    byId("mc-max").textContent = show(simulated.max);
+    byId("simulated").hidden = false;
+  }
+
+  /* The two Pro buttons. Without the pass they say what the pass is; nothing above them is held back. */
+  function proAction(action) {
+    return function () {
+      if (!pass) {
+        byId("pass-note").hidden = false;
+        byId("pass-link").focus();
+        return;
+      }
+      var done = worked();
+      if (done.wrong) {
+        byId("problems").scrollIntoView({ block: "center" });
+        return;
+      }
+      action(done);
+    };
+  }
+
+  function download(done) {
+    var simulated = lastRun && lastRun.key === JSON.stringify([done.read.rows, done.read.lsl, done.read.usl]) ? lastRun.simulated : null;
+    var file = new Blob(["\ufeff" + calc.toCsv(done.read.rows, done.result, simulated)], { type: "text/csv;charset=utf-8" });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "tolerance-stack.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(link.href);
+    }, 1000);
+  }
+
+  function changed() {
+    save();
+    byId("simulated").hidden = true; /* the picture belongs to the numbers it was run with */
+    paintResult();
+  }
+
+  function paintAll() {
+    byId("lsl").value = state.lsl;
+    byId("usl").value = state.usl;
+    paintRows();
+    changed();
+  }
+
+  ["lsl", "usl"].forEach(function (name) {
+    byId(name).addEventListener("input", function () {
+      state[name] = byId(name).value;
+      changed();
+    });
+  });
+  byId("add").addEventListener("click", function () {
+    state.rows.push({ label: "", nominal: "", plus: "", minus: "", direction: 1, dist: "normal" });
+    paintRows();
+    changed();
+    var inputs = byId("chain").querySelectorAll("input.label");
+    inputs[inputs.length - 1].focus();
+  });
+  byId("example").addEventListener("click", function () {
+    state = copy(EXAMPLE);
+    paintAll();
+  });
+  byId("clear").addEventListener("click", function () {
+    state = { rows: [{ label: "", nominal: "", plus: "", minus: "", direction: 1, dist: "normal" }], lsl: "", usl: "" };
+    paintAll();
+  });
+  byId("simulate").addEventListener("click", proAction(paintSimulated));
+  byId("download").addEventListener("click", proAction(download));
+  document.addEventListener("juw12pro", function (event) {
+    pass = !!(event.detail && event.detail.active);
+    if (pass) byId("pass-note").hidden = true;
+  });
+
+  paintAll();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(function () {});
+})();
+</script>
+<script src="https://juw12.github.io/pro/pro.js" defer></script>
+</body>
+</html>

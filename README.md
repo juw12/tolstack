@@ -11,6 +11,9 @@ section picture, the 2D evidence and a reviewer sign-off block.
 
 Try it in one command: `python -m tolstack demo tolstack_demo --run` (writes a demo STEP, 2D PDFs, a config and the Excel report).
 
+No install, only numbers: the [quick stack calculator](https://juw12.github.io/tolstack/calc/) works out worst case, RSS,
+Cp, Cpk and which dimension drives the gap from the dimensions you type, in the browser. Free; nothing is uploaded.
+
 ## Want the stack done for you?
 
 I can run it for you. You name one gap or fit that worries you; within three working days you get the chain of
