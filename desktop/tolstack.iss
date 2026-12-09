@@ -18,7 +18,7 @@
 #endif
 
 [Setup]
-AppId={{E81247BA-698B-569E-A6DE-E1E1C366EEFB}
+AppId={{EE03C15A-F90C-5DF0-9655-B990C806378A}
 AppName=tolstack
 AppVersion={#AppVersion}
 AppVerName=tolstack {#AppVersion}
